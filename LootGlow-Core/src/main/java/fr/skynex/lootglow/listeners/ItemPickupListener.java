@@ -69,6 +69,12 @@ public class ItemPickupListener implements Listener {
 
             var trackedMgr = plugin.getService(fr.skynex.lootglow.managers.TrackedItemManager.class);
             String category = trackedMgr != null ? trackedMgr.getItemCategoriesCache().get(event.getItem().getUniqueId()) : plugin.getStateRepository().getItemCategoriesCache().get(event.getItem().getUniqueId());
+            if (category != null
+                    && plugin.getConfig().getBoolean("settings.loot-filter.block-manual-pickup", true)
+                    && plugin.getStateRepository().isCategoryIgnored(player.getUniqueId(), category)) {
+                event.setCancelled(true);
+                return;
+            }
             var dispatcher = plugin.getService(fr.skynex.lootglow.event.LootEventDispatcher.class);
             if (dispatcher != null) {
                 boolean allowed = dispatcher.handleItemPickup(player, event.getItem(), event.getItem().getItemStack(), category);

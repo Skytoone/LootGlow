@@ -140,6 +140,17 @@ public class LootGlowCommandManager implements CommandExecutor, TabCompleter {
                     });
                 }
                 return true;
+            } else if (args[0].equalsIgnoreCase("gui") || args[0].equalsIgnoreCase("settings")) {
+                if (!(sender instanceof Player p)) {
+                    sendMessage(sender, "player-only");
+                    return true;
+                }
+                if (!p.hasPermission("lootglow.gui")) {
+                    sendMessage(p, "no-permission");
+                    return true;
+                }
+                new fr.skynex.lootglow.gui.PlayerSettingsGUI(plugin).openMain(p);
+                return true;
             } else if (args[0].equalsIgnoreCase("debug")) {
                 if (!sender.hasPermission("lootglow.admin")) {
                     sendMessage(sender, "no-permission");
@@ -188,6 +199,7 @@ public class LootGlowCommandManager implements CommandExecutor, TabCompleter {
 
     private void sendHelp(CommandSender sender) {
         sendMessage(sender, "help-header");
+        sendMessage(sender, "help-gui");
         sendMessage(sender, "help-reload");
         sendMessage(sender, "help-toggle");
         sendMessage(sender, "help-magnet");
@@ -219,6 +231,7 @@ public class LootGlowCommandManager implements CommandExecutor, TabCompleter {
                 list.add("debug");
                 list.add("test");
             }
+            if (sender.hasPermission("lootglow.gui")) list.add("gui");
             if (sender.hasPermission("lootglow.toggle")) list.add("toggle");
             if (sender.hasPermission("lootglow.magnet")) list.add("magnet");
             list.add("stats");

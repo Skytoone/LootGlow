@@ -35,9 +35,17 @@ public class DatabaseManager {
             dbConnection = DriverManager.getConnection("jdbc:sqlite:" + dbFile.getAbsolutePath());
 
             try (Statement s = dbConnection.createStatement()) {
-                s.execute("CREATE TABLE IF NOT EXISTS player_settings (uuid TEXT PRIMARY KEY, hidden_visuals INTEGER, magnet_disabled INTEGER DEFAULT 0)");
+                s.execute("CREATE TABLE IF NOT EXISTS player_settings (uuid TEXT PRIMARY KEY, hidden_visuals INTEGER, magnet_disabled INTEGER DEFAULT 0, actionbar_disabled INTEGER DEFAULT 0, ignored_categories TEXT DEFAULT '')");
                 try {
                     s.execute("ALTER TABLE player_settings ADD COLUMN magnet_disabled INTEGER DEFAULT 0");
+                } catch (SQLException ignored) {
+                }
+                try {
+                    s.execute("ALTER TABLE player_settings ADD COLUMN actionbar_disabled INTEGER DEFAULT 0");
+                } catch (SQLException ignored) {
+                }
+                try {
+                    s.execute("ALTER TABLE player_settings ADD COLUMN ignored_categories TEXT DEFAULT ''");
                 } catch (SQLException ignored) {
                 }
                 s.execute("CREATE TABLE IF NOT EXISTS player_loot_stats (uuid TEXT, category TEXT, count INTEGER DEFAULT 0, PRIMARY KEY (uuid, category))");
@@ -132,20 +140,38 @@ public class DatabaseManager {
     }
 
     public void loadPlayerData(Player player, Set<UUID> hiddenVisuals, Set<UUID> disabledMagnets) {
+        loadPlayerData(player, hiddenVisuals, disabledMagnets, null, null);
+    }
+
+    public void loadPlayerData(Player player, Set<UUID> hiddenVisuals, Set<UUID> disabledMagnets,
+                               Set<UUID> disabledActionbars, Map<UUID, Set<String>> ignoredCategories) {
         UUID uuid = player.getUniqueId();
         FoliaScheduler.runAsync(plugin, () -> {
             if (dbConnection == null) return;
             synchronized (dbConnection) {
                 try (PreparedStatement ps = dbConnection.prepareStatement(
-                        "SELECT hidden_visuals, magnet_disabled FROM player_settings WHERE uuid = ?")) {
+                        "SELECT hidden_visuals, magnet_disabled, actionbar_disabled, ignored_categories FROM player_settings WHERE uuid = ?")) {
                     ps.setString(1, uuid.toString());
                     try (ResultSet rs = ps.executeQuery()) {
                         if (rs.next()) {
                             boolean hidden = rs.getInt("hidden_visuals") == 1;
                             boolean magDisabled = rs.getInt("magnet_disabled") == 1;
+                            boolean abDisabled = rs.getInt("actionbar_disabled") == 1;
+                            String ignoredRaw = rs.getString("ignored_categories");
+                            Set<String> parsedIgnored = java.util.concurrent.ConcurrentHashMap.newKeySet();
+                            if (ignoredRaw != null && !ignoredRaw.isBlank()) {
+                                for (String part : ignoredRaw.split(",")) {
+                                    String trimmed = part.trim().toLowerCase(java.util.Locale.ROOT);
+                                    if (!trimmed.isEmpty()) parsedIgnored.add(trimmed);
+                                }
+                            }
                             FoliaScheduler.runSync(plugin, () -> {
                                 if (hidden) hiddenVisuals.add(uuid);
                                 if (magDisabled) disabledMagnets.add(uuid);
+                                if (disabledActionbars != null && abDisabled) disabledActionbars.add(uuid);
+                                if (ignoredCategories != null && !parsedIgnored.isEmpty()) {
+                                    ignoredCategories.put(uuid, parsedIgnored);
+                                }
                             });
                         }
                     }
@@ -161,13 +187,40 @@ public class DatabaseManager {
             if (dbConnection == null) return;
             synchronized (dbConnection) {
                 try (PreparedStatement ps = dbConnection.prepareStatement(
-                        "INSERT OR REPLACE INTO player_settings (uuid, hidden_visuals, magnet_disabled) VALUES (?, ?, ?)")) {
+                        "INSERT INTO player_settings (uuid, hidden_visuals, magnet_disabled) VALUES (?, ?, ?) " +
+                        "ON CONFLICT(uuid) DO UPDATE SET hidden_visuals = excluded.hidden_visuals, magnet_disabled = excluded.magnet_disabled")) {
                     ps.setString(1, uuid.toString());
                     ps.setInt(2, hidden ? 1 : 0);
                     ps.setInt(3, magDisabled ? 1 : 0);
                     ps.executeUpdate();
                 } catch (SQLException e) {
                     logger.severe("Could not save player data for " + uuid + ": " + e.getMessage());
+                }
+            }
+        });
+    }
+
+    public void saveAllPlayerSettings(UUID uuid, fr.skynex.lootglow.state.LootStateRepository stateRepo) {
+        if (uuid == null || stateRepo == null) return;
+        boolean hidden = stateRepo.getHiddenVisuals().contains(uuid);
+        boolean magDisabled = stateRepo.getDisabledMagnets().contains(uuid);
+        boolean abDisabled = stateRepo.getDisabledActionbars().contains(uuid);
+        Set<String> ignored = stateRepo.getIgnoredLootCategories().get(uuid);
+        String ignoredJoined = (ignored != null && !ignored.isEmpty()) ? String.join(",", ignored) : "";
+
+        FoliaScheduler.runAsync(plugin, () -> {
+            if (dbConnection == null) return;
+            synchronized (dbConnection) {
+                try (PreparedStatement ps = dbConnection.prepareStatement(
+                        "INSERT OR REPLACE INTO player_settings (uuid, hidden_visuals, magnet_disabled, actionbar_disabled, ignored_categories) VALUES (?, ?, ?, ?, ?)")) {
+                    ps.setString(1, uuid.toString());
+                    ps.setInt(2, hidden ? 1 : 0);
+                    ps.setInt(3, magDisabled ? 1 : 0);
+                    ps.setInt(4, abDisabled ? 1 : 0);
+                    ps.setString(5, ignoredJoined);
+                    ps.executeUpdate();
+                } catch (SQLException e) {
+                    logger.severe("Could not save full player settings for " + uuid + ": " + e.getMessage());
                 }
             }
         });

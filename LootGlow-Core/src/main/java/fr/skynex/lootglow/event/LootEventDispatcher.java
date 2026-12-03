@@ -49,7 +49,8 @@ public class LootEventDispatcher {
      */
     private void triggerPickupActionBar(Player player, Item item, ItemStack itemStack, String category) {
         if (!plugin.getConfig().getBoolean("settings.wow-effects.enabled", true) ||
-            !plugin.getConfig().getBoolean("settings.wow-effects.pickup-actionbar.enabled", true)) {
+            !plugin.getConfig().getBoolean("settings.wow-effects.pickup-actionbar.enabled", true) ||
+            plugin.getStateRepository().getDisabledActionbars().contains(player.getUniqueId())) {
             return;
         }
 

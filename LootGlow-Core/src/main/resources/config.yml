@@ -122,6 +122,11 @@ settings:
     categories-enabled: ["mythic", "legendary", "epic", "rare"] # Which categories are attracted
     # If false, magnet will NOT attract items that belong to a loot group
     enable-for-groups: false
+
+  # Player Loot Filter (configured per-player in /lg gui)
+  loot-filter:
+    # If true, rarities ignored by a player are also blocked when walking over items (not only the magnet)
+    block-manual-pickup: true
     
   # Loot Grouping (Avoid hologram clutter in mob grinders)
   grouping:

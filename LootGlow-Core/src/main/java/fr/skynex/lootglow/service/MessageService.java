@@ -35,6 +35,25 @@ public class MessageService {
     public String getRawOwnerFormat() { return rawOwnerFormat; }
     public String getRawBundleFormat() { return rawBundleFormat; }
 
+    public String getRawMessage(String key, String defaultValue) {
+        if (messagesConfig == null) return defaultValue;
+        return messagesConfig.getString(key, defaultValue);
+    }
+
+    public Component getComponent(String key, String defaultValue) {
+        return getComponent(key, defaultValue, null);
+    }
+
+    public Component getComponent(String key, String defaultValue, Map<String, String> placeholders) {
+        String raw = getRawMessage(key, defaultValue);
+        if (placeholders != null) {
+            for (Map.Entry<String, String> entry : placeholders.entrySet()) {
+                raw = raw.replace("<" + entry.getKey() + ">", entry.getValue());
+            }
+        }
+        return fr.skynex.lootglow.util.ColorUtil.parse(raw.replace("<prefix>", rawPrefix));
+    }
+
     public void loadMessages(Map<Integer, Component> timerComponentCache) {
         boolean autoUpdate = plugin.getConfig().getBoolean("settings.auto-update-config", true);
         for (String builtinLangFile : List.of("messages_en.yml", "messages_fr.yml")) {

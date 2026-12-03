@@ -36,6 +36,7 @@ public class PluginLifecycleManager {
         plugin.getServer().getPluginManager().registerEvents(new FarmingListener(plugin), plugin);
         plugin.getServer().getPluginManager().registerEvents(new LootContainerListener(plugin), plugin);
         plugin.getServer().getPluginManager().registerEvents(new FishingListener(plugin), plugin);
+        plugin.getServer().getPluginManager().registerEvents(new fr.skynex.lootglow.listeners.PlayerSettingsGUIListener(plugin), plugin);
         if (useMythic) {
             try {
                 plugin.getServer().getPluginManager().registerEvents(new fr.skynex.lootglow.listeners.MythicListener(plugin), plugin);
@@ -158,6 +159,8 @@ public class PluginLifecycleManager {
         plugin.getStateRepository().getVisibleEntities().clear();
         plugin.getStateRepository().getHiddenVisuals().clear();
         plugin.getStateRepository().getDisabledMagnets().clear();
+        plugin.getStateRepository().getDisabledActionbars().clear();
+        plugin.getStateRepository().getIgnoredLootCategories().clear();
         plugin.getStateRepository().getCategoryDustOptions().clear();
         plugin.getStateRepository().getRecentlyBounced().clear();
 

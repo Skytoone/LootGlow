@@ -45,6 +45,8 @@ public class LootStateRepository {
     private final Map<UUID, Location> activeLights = new ConcurrentHashMap<>();
     private final Set<UUID> hiddenVisuals = ConcurrentHashMap.newKeySet();
     private final Set<UUID> disabledMagnets = ConcurrentHashMap.newKeySet();
+    private final Set<UUID> disabledActionbars = ConcurrentHashMap.newKeySet();
+    private final Map<UUID, Set<String>> ignoredLootCategories = new ConcurrentHashMap<>();
     private final Map<Block, CropSymbol> activeCropSymbols = new ConcurrentHashMap<>();
     private final Map<UUID, Location> lastFarmingScanLocations = new ConcurrentHashMap<>();
     private final Map<UUID, Display> activeShadows;
@@ -124,6 +126,27 @@ public class LootStateRepository {
     public Map<UUID, Location> getActiveLights() { return activeLights; }
     public Set<UUID> getHiddenVisuals() { return hiddenVisuals; }
     public Set<UUID> getDisabledMagnets() { return disabledMagnets; }
+    public Set<UUID> getDisabledActionbars() { return disabledActionbars; }
+    public Map<UUID, Set<String>> getIgnoredLootCategories() { return ignoredLootCategories; }
+
+    public boolean isCategoryIgnored(UUID playerUuid, String category) {
+        if (playerUuid == null || category == null) return false;
+        Set<String> ignored = ignoredLootCategories.get(playerUuid);
+        return ignored != null && ignored.contains(category.toLowerCase(Locale.ROOT));
+    }
+
+    public boolean toggleIgnoredCategory(UUID playerUuid, String category) {
+        if (playerUuid == null || category == null) return false;
+        String norm = category.toLowerCase(Locale.ROOT);
+        Set<String> ignored = ignoredLootCategories.computeIfAbsent(playerUuid, k -> ConcurrentHashMap.newKeySet());
+        if (ignored.contains(norm)) {
+            ignored.remove(norm);
+            return false;
+        } else {
+            ignored.add(norm);
+            return true;
+        }
+    }
     public Map<Block, CropSymbol> getActiveCropSymbols() { return activeCropSymbols; }
     public Map<UUID, Location> getLastFarmingScanLocations() { return lastFarmingScanLocations; }
     public Map<UUID, Display> getActiveShadows() { return activeShadows; }

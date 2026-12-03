@@ -167,6 +167,14 @@ public class LootGlow extends JavaPlugin implements fr.skynex.lootglow.api.LootG
             mergeMgr.loadConfig();
         }
 
+        var db = getService(DatabaseManager.class);
+        if (db != null) {
+            for (Player online : Bukkit.getOnlinePlayers()) {
+                db.loadPlayerData(online, stateRepository.getHiddenVisuals(), stateRepository.getDisabledMagnets(),
+                        stateRepository.getDisabledActionbars(), stateRepository.getIgnoredLootCategories());
+            }
+        }
+
         startBackgroundTasks();
 
         if (cfgMgr != null && !cfgMgr.isOnlyPlayerDrops()) {

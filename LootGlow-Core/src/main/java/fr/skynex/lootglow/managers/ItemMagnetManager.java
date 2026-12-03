@@ -24,26 +24,25 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ItemMagnetManager {
 
     private final LootGlow plugin;
-    private final Set<UUID> disabledMagnets = ConcurrentHashMap.newKeySet();
 
     public ItemMagnetManager(LootGlow plugin) {
         this.plugin = plugin;
     }
 
     public Set<UUID> getDisabledMagnets() {
-        return disabledMagnets;
+        return plugin.getStateRepository().getDisabledMagnets();
     }
 
     public boolean isMagnetEnabled(Player player) {
-        return player != null && !disabledMagnets.contains(player.getUniqueId());
+        return player != null && !getDisabledMagnets().contains(player.getUniqueId());
     }
 
     public void setMagnetEnabled(Player player, boolean enabled) {
         if (player == null) return;
         if (enabled) {
-            disabledMagnets.remove(player.getUniqueId());
+            getDisabledMagnets().remove(player.getUniqueId());
         } else {
-            disabledMagnets.add(player.getUniqueId());
+            getDisabledMagnets().add(player.getUniqueId());
         }
     }
 
@@ -90,7 +89,7 @@ public class ItemMagnetManager {
         Set<UUID> nearbyUuids = new java.util.HashSet<>();
 
         for (Player p : Bukkit.getOnlinePlayers()) {
-            if (disabledMagnets.contains(p.getUniqueId()) || !p.hasPermission(perm)) continue;
+            if (getDisabledMagnets().contains(p.getUniqueId()) || !p.hasPermission(perm)) continue;
 
             Location pLoc = p.getLocation();
             double px = pLoc.getX(), py = pLoc.getY() + 1.0, pz = pLoc.getZ();
@@ -127,6 +126,8 @@ public class ItemMagnetManager {
 
                     String category = itemCategoriesCache.get(uuid);
                     if (!magnetCats.isEmpty() && (category == null || !magnetCats.contains(category.toLowerCase())))
+                        continue;
+                    if (category != null && plugin.getStateRepository().isCategoryIgnored(p.getUniqueId(), category))
                         continue;
 
                     UUID owner = item.getThrower();
@@ -226,6 +227,6 @@ public class ItemMagnetManager {
     }
 
     public void clearAll() {
-        disabledMagnets.clear();
+        getDisabledMagnets().clear();
     }
 }

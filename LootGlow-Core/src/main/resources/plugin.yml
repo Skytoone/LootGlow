@@ -11,7 +11,7 @@ commands:
     description: Main command for LootGlow
     aliases: [lg, glow, loot]
     permission: lootglow.admin
-    usage: /<command> [reload|toggle|magnet|stats|top|debug|test|help]
+    usage: /<command> [gui|reload|toggle|magnet|stats|top|debug|test|help]
 
 permissions:
   lootglow.admin:
@@ -22,6 +22,9 @@ permissions:
     default: true
   lootglow.toggle:
     description: Allows toggling item visuals for yourself.
+    default: true
+  lootglow.gui:
+    description: Allows opening the player settings and loot filter GUI.
     default: true
   lootglow.bypass.lock:
     description: Allows picking up items owned by other players.

@@ -14,6 +14,7 @@ plugin-info:
   - "<gray>Utilisez <yellow>/lg help</yellow> pour voir les commandes."
 
 help-header: "<gold>--- <yellow>Aide LootGlow</yellow> ---</gold>"
+help-gui: "<yellow>/lg gui <gray>- <white>Ouvrir le menu de préférences et filtre de butin"
 help-reload: "<yellow>/lg reload <gray>- <white>Recharger la configuration du plugin"
 help-toggle: "<yellow>/lg toggle <gray>- <white>Activer/désactiver les effets visuels pour vous"
 help-magnet: "<yellow>/lg magnet <gray>- <white>Activer/désactiver l'aimant à butin pour vous"
@@ -64,3 +65,25 @@ legendary-found: "<prefix><gradient:#FFD700:#FFAA00><bold>LÉGENDAIRE !</bold></
 # Protection au ramassage
 cannot-pickup: "<prefix><red>Cet objet appartient à <white><owner></white> ! Réessayez dans <white><time>s</white>.</red>"
 inventory-full: "<prefix><red>Votre inventaire est plein !</red>"
+
+# Menu Préférences & Filtre de Butin
+gui-main-title: "<gradient:gold:white><bold>Préférences LootGlow</bold></gradient>"
+gui-filter-title: "<gradient:gold:white><bold>Filtre de Butin</bold></gradient>"
+gui-item-visuals-name: "<yellow>Effets Visuels</yellow>"
+gui-item-visuals-lore: "<gray>Activer/désactiver glow, hologrammes, faisceaux et particules."
+gui-item-magnet-name: "<aqua>Aimant à Butin</aqua>"
+gui-item-magnet-lore: "<gray>Attirer automatiquement le butin à proximité."
+gui-item-actionbar-name: "<gold>Alertes Actionbar</gold>"
+gui-item-actionbar-lore: "<gray>Afficher les alertes actionbar sur les drops rares."
+gui-item-filter-name: "<light_purple>Filtre de Rareté</light_purple>"
+gui-item-filter-lore: "<gray>Choisir les raretés de butin à ignorer."
+gui-item-filter-count: "<gray>Raretés ignorées : <yellow><count></yellow>"
+gui-filter-cat-name: "<gold><category></gold>"
+gui-filter-allowed: "<green>✔ Autorisé</green>"
+gui-filter-ignored: "<red>✘ Ignoré</red>"
+gui-state-on: "<green>✔ Activé</green>"
+gui-state-off: "<red>✘ Désactivé</red>"
+gui-no-permission: "<red>✘ Pas la permission</red>"
+gui-click-toggle: "<yellow>▸ Cliquer pour basculer</yellow>"
+gui-click-open: "<yellow>▸ Cliquer pour configurer</yellow>"
+gui-item-back: "<red>← Retour</red>"

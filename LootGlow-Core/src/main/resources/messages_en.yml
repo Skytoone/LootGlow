@@ -14,6 +14,7 @@ plugin-info:
   - "<gray>Use <yellow>/lg help</yellow> to see commands."
 
 help-header: "<gold>--- <yellow>LootGlow Help</yellow> ---</gold>"
+help-gui: "<yellow>/lg gui <gray>- <white>Open your personal settings & loot filter GUI"
 help-reload: "<yellow>/lg reload <gray>- <white>Reload the plugin configuration"
 help-toggle: "<yellow>/lg toggle <gray>- <white>Toggle item visuals for yourself"
 help-magnet: "<yellow>/lg magnet <gray>- <white>Toggle item magnet for yourself"
@@ -64,3 +65,25 @@ legendary-found: "<prefix><gradient:#FFD700:#FFAA00><bold>LEGENDARY!</bold></gra
 # Pickup Protection
 cannot-pickup: "<prefix><red>This item belongs to <white><owner></white>! Try again in <white><time>s</white>.</red>"
 inventory-full: "<prefix><red>Your inventory is full!</red>"
+
+# Player Settings & Loot Filter GUI
+gui-main-title: "<gradient:gold:white><bold>LootGlow Settings</bold></gradient>"
+gui-filter-title: "<gradient:gold:white><bold>Loot Filter</bold></gradient>"
+gui-item-visuals-name: "<yellow>Visual Effects</yellow>"
+gui-item-visuals-lore: "<gray>Toggle glow, holograms, beams and particles."
+gui-item-magnet-name: "<aqua>Item Magnet</aqua>"
+gui-item-magnet-lore: "<gray>Automatically attract nearby loot."
+gui-item-actionbar-name: "<gold>Actionbar Alerts</gold>"
+gui-item-actionbar-lore: "<gray>Show actionbar notifications on rare drops."
+gui-item-filter-name: "<light_purple>Loot Rarity Filter</light_purple>"
+gui-item-filter-lore: "<gray>Choose which rarities to ignore."
+gui-item-filter-count: "<gray>Ignored rarities: <yellow><count></yellow>"
+gui-filter-cat-name: "<gold><category></gold>"
+gui-filter-allowed: "<green>✔ Allowed</green>"
+gui-filter-ignored: "<red>✘ Ignored</red>"
+gui-state-on: "<green>✔ Enabled</green>"
+gui-state-off: "<red>✘ Disabled</red>"
+gui-no-permission: "<red>✘ No permission</red>"
+gui-click-toggle: "<yellow>▸ Click to toggle</yellow>"
+gui-click-open: "<yellow>▸ Click to configure</yellow>"
+gui-item-back: "<red>← Back</red>"

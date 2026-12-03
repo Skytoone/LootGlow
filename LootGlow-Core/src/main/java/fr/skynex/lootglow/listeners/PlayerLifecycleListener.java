@@ -25,7 +25,9 @@ public class PlayerLifecycleListener implements Listener {
     public void onJoin(PlayerJoinEvent event) {
         var db = plugin.getService(fr.skynex.lootglow.database.DatabaseManager.class);
         if (db != null) {
-            db.loadPlayerData(event.getPlayer(), plugin.getStateRepository().getHiddenVisuals(), plugin.getStateRepository().getDisabledMagnets());
+            var repo = plugin.getStateRepository();
+            db.loadPlayerData(event.getPlayer(), repo.getHiddenVisuals(), repo.getDisabledMagnets(),
+                    repo.getDisabledActionbars(), repo.getIgnoredLootCategories());
         }
 
         FoliaScheduler.runLater(plugin, () -> refreshPlayerVisuals(event.getPlayer()), 5L);
@@ -77,6 +79,8 @@ public class PlayerLifecycleListener implements Listener {
         plugin.getStateRepository().getVisibleEntities().remove(uuid);
         plugin.getStateRepository().getHiddenVisuals().remove(uuid);
         plugin.getStateRepository().getDisabledMagnets().remove(uuid);
+        plugin.getStateRepository().getDisabledActionbars().remove(uuid);
+        plugin.getStateRepository().getIgnoredLootCategories().remove(uuid);
         plugin.getStateRepository().getLastFarmingScanLocations().remove(uuid);
         var pSettings = plugin.getService(fr.skynex.lootglow.managers.PlayerSettingsManager.class);
         if (pSettings != null) {
