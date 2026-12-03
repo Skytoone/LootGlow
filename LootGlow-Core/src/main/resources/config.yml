@@ -35,6 +35,9 @@ settings:
   # Set to false if you want to write custom YAML comments and prevent auto-updates from rewriting your config.
   auto-update-config: true
   
+  # Language for plugin messages ("en" or "fr")
+  language: "en"
+
   # Enable debug mode for troubleshooting
   debug: false
   

@@ -7,10 +7,12 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
- * Handles messages.yml loading, formatting, MiniMessage parsing, and placeholders.
+ * Handles messages_<lang>.yml loading, formatting, MiniMessage parsing, and placeholders.
  */
 public class MessageService {
 
@@ -34,14 +36,28 @@ public class MessageService {
     public String getRawBundleFormat() { return rawBundleFormat; }
 
     public void loadMessages(Map<Integer, Component> timerComponentCache) {
-        File messagesFile = new File(plugin.getDataFolder(), "messages.yml");
-        if (!messagesFile.exists()) {
-            plugin.saveResource("messages.yml", false);
-        } else {
-            boolean autoUpdate = plugin.getConfig().getBoolean("settings.auto-update-config", true);
-            if (autoUpdate) {
-                ConfigUpdater.update(plugin, "messages.yml", messagesFile);
+        boolean autoUpdate = plugin.getConfig().getBoolean("settings.auto-update-config", true);
+        for (String builtinLangFile : List.of("messages_en.yml", "messages_fr.yml")) {
+            File langFile = new File(plugin.getDataFolder(), builtinLangFile);
+            if (!langFile.exists()) {
+                plugin.saveResource(builtinLangFile, false);
+            } else if (autoUpdate) {
+                ConfigUpdater.update(plugin, builtinLangFile, langFile);
             }
+        }
+
+        String lang = plugin.getConfig().getString("settings.language", "en").trim().toLowerCase(Locale.ROOT);
+        String targetName = "messages_" + lang + ".yml";
+        File messagesFile = new File(plugin.getDataFolder(), targetName);
+        if (!messagesFile.exists()) {
+            if (plugin.getResource(targetName) != null) {
+                plugin.saveResource(targetName, false);
+            } else {
+                plugin.getLogger().warning("Language file '" + targetName + "' not found, falling back to messages_en.yml.");
+                messagesFile = new File(plugin.getDataFolder(), "messages_en.yml");
+            }
+        } else if (autoUpdate && !targetName.equals("messages_en.yml") && !targetName.equals("messages_fr.yml") && plugin.getResource(targetName) != null) {
+            ConfigUpdater.update(plugin, targetName, messagesFile);
         }
         this.messagesConfig = YamlConfiguration.loadConfiguration(messagesFile);
 

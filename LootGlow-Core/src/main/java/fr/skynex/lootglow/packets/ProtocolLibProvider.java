@@ -27,6 +27,7 @@ public class ProtocolLibProvider implements PacketProvider {
             @Override
             public void onPacketSending(PacketEvent event) {
                 Player player = event.getPlayer();
+                if (player == null) return;
                 int entityId = event.getPacket().getIntegers().read(0);
 
                 var cfgMgr = main.getConfigManager();

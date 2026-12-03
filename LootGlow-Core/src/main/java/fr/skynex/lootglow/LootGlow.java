@@ -98,7 +98,6 @@ public class LootGlow extends JavaPlugin implements fr.skynex.lootglow.api.LootG
 
         registerListeners();
         registerCommands();
-        startBackgroundTasks();
         setupPacketProvider();
 
         // Register LootGlowAPI service provider
@@ -159,7 +158,6 @@ public class LootGlow extends JavaPlugin implements fr.skynex.lootglow.api.LootG
 
         if (lifecycle != null) {
             lifecycle.setupTeams();
-            lifecycle.startBackgroundTasks();
         }
 
         debugLog("Configuration loaded. Debug mode enabled.");

@@ -94,6 +94,7 @@ public class LootGlowCommandManager implements CommandExecutor, TabCompleter {
                 var dbMgr = plugin.getService(fr.skynex.lootglow.database.DatabaseManager.class);
                 if (dbMgr != null) {
                     dbMgr.getPlayerLootStats(p.getUniqueId(), stats -> {
+                        if (!p.isOnline()) return;
                         sendMessage(p, "stats-header");
                         if (stats.isEmpty()) {
                             sendMessage(p, "stats-empty");
@@ -121,8 +122,13 @@ public class LootGlowCommandManager implements CommandExecutor, TabCompleter {
                         } else {
                             int rank = 1;
                             for (fr.skynex.lootglow.database.DatabaseManager.LooterStat stat : top) {
-                                org.bukkit.OfflinePlayer op = org.bukkit.Bukkit.getOfflinePlayer(UUID.fromString(stat.uuid()));
-                                String name = op.getName() != null ? op.getName() : stat.uuid().substring(0, 8);
+                                String name;
+                                try {
+                                    org.bukkit.OfflinePlayer op = org.bukkit.Bukkit.getOfflinePlayer(UUID.fromString(stat.uuid()));
+                                    name = op.getName() != null ? op.getName() : stat.uuid().substring(0, Math.min(8, stat.uuid().length()));
+                                } catch (IllegalArgumentException ex) {
+                                    name = stat.uuid();
+                                }
                                 Map<String, String> ph = new HashMap<>();
                                 ph.put("rank", String.valueOf(rank));
                                 ph.put("name", name);
@@ -134,30 +140,85 @@ public class LootGlowCommandManager implements CommandExecutor, TabCompleter {
                     });
                 }
                 return true;
+            } else if (args[0].equalsIgnoreCase("debug")) {
+                if (!sender.hasPermission("lootglow.admin")) {
+                    sendMessage(sender, "no-permission");
+                    return true;
+                }
+                boolean next = !plugin.getConfig().getBoolean("settings.debug", false);
+                plugin.getConfig().set("settings.debug", next);
+                sendMessage(sender, next ? "debug-on" : "debug-off");
+                return true;
+            } else if (args[0].equalsIgnoreCase("test")) {
+                if (!sender.hasPermission("lootglow.admin")) {
+                    sendMessage(sender, "no-permission");
+                    return true;
+                }
+                if (!(sender instanceof Player p)) {
+                    sendMessage(sender, "player-only");
+                    return true;
+                }
+                var cfgMgr = plugin.getService(fr.skynex.lootglow.config.LootGlowConfigManager.class);
+                var categories = cfgMgr != null ? cfgMgr.getCategoryColors().keySet() : Collections.<String>emptySet();
+                String category = args.length >= 2 ? args[1].toLowerCase()
+                        : (categories.contains("legendary") ? "legendary" : categories.stream().findFirst().orElse("legendary"));
+                if (!categories.isEmpty() && !categories.contains(category)) {
+                    sendMessage(p, "test-invalid-category", Map.of("category", category));
+                    return true;
+                }
+                org.bukkit.inventory.ItemStack hand = p.getInventory().getItemInMainHand();
+                org.bukkit.inventory.ItemStack testItem = (hand != null && !hand.getType().isAir())
+                        ? hand.clone()
+                        : new org.bukkit.inventory.ItemStack(defaultTestMaterial(category));
+                testItem.setAmount(1);
+                org.bukkit.util.Vector dir = p.getLocation().getDirection().setY(0);
+                if (dir.lengthSquared() < 1e-4) dir = new org.bukkit.util.Vector(0, 0, 1);
+                org.bukkit.Location spawnLoc = p.getLocation().add(dir.normalize().multiply(2.0)).add(0, 0.5, 0);
+                plugin.spawnGlowItem(spawnLoc, testItem, category);
+                sendMessage(p, "test-spawned", Map.of("category", category));
+                return true;
             } else if (args[0].equalsIgnoreCase("help")) {
-                sendMessage(sender, "help-header");
-                sendMessage(sender, "help-reload");
-                sendMessage(sender, "help-toggle");
-                sendMessage(sender, "help-magnet");
-                sendMessage(sender, "help-stats");
-                sendMessage(sender, "help-top");
+                sendHelp(sender);
                 return true;
             }
         }
+        sendHelp(sender);
+        return true;
+    }
+
+    private void sendHelp(CommandSender sender) {
         sendMessage(sender, "help-header");
         sendMessage(sender, "help-reload");
         sendMessage(sender, "help-toggle");
         sendMessage(sender, "help-magnet");
         sendMessage(sender, "help-stats");
         sendMessage(sender, "help-top");
-        return true;
+        if (sender.hasPermission("lootglow.admin")) {
+            sendMessage(sender, "help-debug");
+            sendMessage(sender, "help-test");
+        }
+    }
+
+    private org.bukkit.Material defaultTestMaterial(String category) {
+        return switch (category.toLowerCase()) {
+            case "mythic" -> org.bukkit.Material.NETHER_STAR;
+            case "legendary" -> org.bukkit.Material.NETHERITE_INGOT;
+            case "epic" -> org.bukkit.Material.DIAMOND;
+            case "rare" -> org.bukkit.Material.EMERALD;
+            case "uncommon" -> org.bukkit.Material.IRON_INGOT;
+            default -> org.bukkit.Material.DIAMOND;
+        };
     }
 
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String alias, @NotNull String[] args) {
         if (args.length == 1) {
             List<String> list = new ArrayList<>();
-            if (sender.hasPermission("lootglow.admin")) list.add("reload");
+            if (sender.hasPermission("lootglow.admin")) {
+                list.add("reload");
+                list.add("debug");
+                list.add("test");
+            }
             if (sender.hasPermission("lootglow.toggle")) list.add("toggle");
             if (sender.hasPermission("lootglow.magnet")) list.add("magnet");
             list.add("stats");
@@ -169,6 +230,9 @@ public class LootGlowCommandManager implements CommandExecutor, TabCompleter {
             List<String> list = cfgMgr != null ? new ArrayList<>(cfgMgr.getCategoryColors().keySet()) : new ArrayList<>();
             list.add("ALL");
             return list;
+        } else if (args.length == 2 && args[0].equalsIgnoreCase("test") && sender.hasPermission("lootglow.admin")) {
+            var cfgMgr = plugin.getService(fr.skynex.lootglow.config.LootGlowConfigManager.class);
+            return cfgMgr != null ? new ArrayList<>(cfgMgr.getCategoryColors().keySet()) : Collections.emptyList();
         }
         return Collections.emptyList();
     }

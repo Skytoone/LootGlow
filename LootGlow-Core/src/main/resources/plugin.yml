@@ -11,7 +11,7 @@ commands:
     description: Main command for LootGlow
     aliases: [lg, glow, loot]
     permission: lootglow.admin
-    usage: /<command> [reload|toggle|magnet|stats|top|help]
+    usage: /<command> [reload|toggle|magnet|stats|top|debug|test|help]
 
 permissions:
   lootglow.admin:

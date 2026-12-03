@@ -135,8 +135,10 @@ public class ConfigUpdater {
             sb.append("[");
             for (int i = 0; i < list.size(); i++) {
                 Object item = list.get(i);
-                if (item instanceof String) sb.append("\"").append(item).append("\"");
-                else sb.append(item);
+                if (item instanceof String strItem) {
+                    String escaped = strItem.replace("\\", "\\\\").replace("\"", "\\\"");
+                    sb.append("\"").append(escaped).append("\"");
+                } else sb.append(item);
                 if (i < list.size() - 1) sb.append(", ");
             }
             sb.append("]");
@@ -162,8 +164,9 @@ public class ConfigUpdater {
 
         // Sinon, on cite si ça contient des caractères spéciaux YAML
         if (value.contains("&") || value.contains("!") || value.contains(":") || value.contains("#") || 
-            value.contains("[") || value.contains("]") || value.contains("*") || value.contains("@")) {
-            return "\"" + value.replace("\"", "\\\"") + "\"";
+            value.contains("[") || value.contains("]") || value.contains("{") || value.contains("}") ||
+            value.contains("*") || value.contains("@") || value.startsWith("-") || value.startsWith("?")) {
+            return "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
         }
         return value;
     }

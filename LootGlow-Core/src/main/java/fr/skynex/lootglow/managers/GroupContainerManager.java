@@ -231,51 +231,53 @@ public class GroupContainerManager {
                 visual.setInterpolationDuration(4);
                 visual.setTransformation(bumped);
 
-                Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                    if (visual.isValid()) {
-                        visual.setInterpolationDelay(0);
-                        visual.setInterpolationDuration(4);
-                        visual.setTransformation(baseTrans);
-                    }
-                }, 4L);
+                fr.skynex.lootglow.util.FoliaScheduler.runLater(plugin, () ->
+                        fr.skynex.lootglow.util.FoliaScheduler.runAtEntity(plugin, visual, () -> {
+                            if (visual.isValid()) {
+                                visual.setInterpolationDelay(0);
+                                visual.setInterpolationDuration(4);
+                                visual.setTransformation(baseTrans);
+                            }
+                        }), 4L);
             }
         }
 
         // Register immediately so background processItemGrouping preserves this group during animation
         getOpenContainers().put(player.getUniqueId(), leaderUuid);
 
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            if (!player.isOnline()) {
-                getOpenContainers().remove(player.getUniqueId());
-                return;
-            }
+        fr.skynex.lootglow.util.FoliaScheduler.runLater(plugin, () ->
+                fr.skynex.lootglow.util.FoliaScheduler.runAtEntity(plugin, player, () -> {
+                    if (!player.isOnline()) {
+                        getOpenContainers().remove(player.getUniqueId());
+                        return;
+                    }
 
-            members.removeIf(mUuid -> {
-                Item it = activeItems.get(mUuid);
-                return it == null || !it.isValid() || it.isDead();
-            });
+                    members.removeIf(mUuid -> {
+                        Item it = activeItems.get(mUuid);
+                        return it == null || !it.isValid() || it.isDead();
+                    });
 
-            if (members.isEmpty()) {
-                getOpenContainers().remove(player.getUniqueId());
-                return;
-            }
+                    if (members.isEmpty()) {
+                        getOpenContainers().remove(player.getUniqueId());
+                        return;
+                    }
 
-            int size = ((members.size() / 9) + 1) * 9;
-            if (size > 54) size = 54;
+                    int size = ((members.size() / 9) + 1) * 9;
+                    if (size > 54) size = 54;
 
-            Inventory gui = Bukkit.createInventory(null, size, fr.skynex.lootglow.util.ColorUtil.parse(containerTitle));
-            int slotIdx = 0;
-            for (UUID mUuid : members) {
-                if (slotIdx >= size) break;
-                Item item = activeItems.get(mUuid);
-                if (item != null && item.isValid() && !item.isDead()) {
-                    gui.setItem(slotIdx++, item.getItemStack());
-                }
-            }
+                    Inventory gui = Bukkit.createInventory(null, size, fr.skynex.lootglow.util.ColorUtil.parse(containerTitle));
+                    int slotIdx = 0;
+                    for (UUID mUuid : members) {
+                        if (slotIdx >= size) break;
+                        Item item = activeItems.get(mUuid);
+                        if (item != null && item.isValid() && !item.isDead()) {
+                            gui.setItem(slotIdx++, item.getItemStack());
+                        }
+                    }
 
-            player.openInventory(gui);
-            getOpenContainers().put(player.getUniqueId(), leaderUuid);
-        }, 8L);
+                    player.openInventory(gui);
+                    getOpenContainers().put(player.getUniqueId(), leaderUuid);
+                }), 8L);
     }
 
     public void clearAll() {

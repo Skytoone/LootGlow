@@ -1,0 +1,66 @@
+# +-------------------------------------------------------------------+
+# |                    LootGlow Messages (Français)                   |
+# +-------------------------------------------------------------------+
+# Format: MiniMessage (https://docs.advntr.dev/minimessage/format.html)
+
+prefix: "<gradient:#FFD700:#FFFFFF><bold>[LootGlow]</bold></gradient> <gray>» </gray>"
+
+no-permission: "<prefix><red>Vous n'avez pas la permission de faire cela !</red>"
+config-reloaded: "<prefix><green>Configuration et messages rechargés avec succès !</green>"
+
+plugin-info:
+  - "<gradient:gold:white><bold>LootGlow</bold></gradient> <gray>v<version>"
+  - "<gray>Auteur : <white><author>"
+  - "<gray>Utilisez <yellow>/lg help</yellow> pour voir les commandes."
+
+help-header: "<gold>--- <yellow>Aide LootGlow</yellow> ---</gold>"
+help-reload: "<yellow>/lg reload <gray>- <white>Recharger la configuration du plugin"
+help-toggle: "<yellow>/lg toggle <gray>- <white>Activer/désactiver les effets visuels pour vous"
+help-magnet: "<yellow>/lg magnet <gray>- <white>Activer/désactiver l'aimant à butin pour vous"
+help-stats: "<yellow>/lg stats <gray>- <white>Voir vos statistiques de butin"
+help-top: "<yellow>/lg top [catégorie] <gray>- <white>Voir le classement des meilleurs pilleurs"
+help-debug: "<yellow>/lg debug <gray>- <white>Activer/désactiver les logs de debug à chaud"
+help-test: "<yellow>/lg test [catégorie] <gray>- <white>Faire apparaître un drop lumineux de test"
+
+player-only: "<prefix><red>Cette commande ne peut être exécutée que par un joueur !</red>"
+debug-on: "<prefix><green>Mode debug activé en temps réel.</green>"
+debug-off: "<prefix><red>Mode debug désactivé en temps réel.</red>"
+test-spawned: "<prefix><green>Drop de test <white><category></white> apparu devant vous.</green>"
+test-invalid-category: "<prefix><red>Catégorie inconnue : <white><category></white>.</red>"
+
+toggle-on: "<prefix><green>Les effets visuels des items ont été activés pour vous.</green>"
+toggle-off: "<prefix><red>Les effets visuels des items ont été désactivés pour vous.</red>"
+
+magnet-on: "<prefix><green>L'aimant à butin a été activé pour vous.</green>"
+magnet-off: "<prefix><red>L'aimant à butin a été désactivé pour vous.</red>"
+
+# Statistiques & Classements
+stats-header: "<gold>--- <yellow>Statistiques LootGlow</yellow> ---</gold>"
+stats-empty: "<prefix><gray>Aucune statistique de butin enregistrée pour le moment.</gray>"
+stats-line: "<gray>• <white><category></white> : <green><count> items</green></gray>"
+
+top-header: "<gold>--- <yellow>Top Pilleurs (<category>)</yellow> ---</gold>"
+top-empty: "<prefix><gray>Aucun joueur dans le classement pour le moment.</gray>"
+top-line: "<gold>#<rank></gold> <white><name></white> <gray>-</gray> <green><count> loots</green>"
+
+# Format des Hologrammes
+# Utilisez <amount> pour la quantité
+item-amount-format: " <gray>(x<amount>)</gray>"
+# Utilisez <time> pour les secondes restantes
+item-timer-format: " <gray>(<time>s)</gray>"
+
+# Format de Protection de Butin
+# Utilisez <owner> pour le nom du joueur
+# Supporte PlaceholderAPI (ex: %player_level%)
+owner-format: "<newline><gray>Appartient à</gray> <white><owner></white>"
+
+visuals-hidden: "<prefix><red>Visuels désactivés (Mode Performance ON)</red>"
+visuals-shown: "<prefix><green>Visuels activés (Mode Performance OFF)</green>"
+bundle-format: "<gradient:gold:white>[Sac de Butin]</gradient> <gray>(x<count> items)</gray>"
+
+# Annonces (optionnel)
+legendary-found: "<prefix><gradient:#FFD700:#FFAA00><bold>LÉGENDAIRE !</bold></gradient> <white>Un objet précieux vient d'être découvert à proximité !</white>"
+
+# Protection au ramassage
+cannot-pickup: "<prefix><red>Cet objet appartient à <white><owner></white> ! Réessayez dans <white><time>s</white>.</red>"
+inventory-full: "<prefix><red>Votre inventaire est plein !</red>"

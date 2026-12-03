@@ -1,7 +1,7 @@
 package fr.skynex.lootglow.database;
 
 import fr.skynex.lootglow.LootGlow;
-import org.bukkit.Bukkit;
+import fr.skynex.lootglow.util.FoliaScheduler;
 import org.bukkit.entity.Player;
 
 import java.io.File;
@@ -62,7 +62,7 @@ public class DatabaseManager {
     public void incrementLootStat(UUID uuid, String category, int amount) {
         if (uuid == null || category == null || amount <= 0) return;
         String catUpper = category.toUpperCase();
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        FoliaScheduler.runAsync(plugin, () -> {
             if (dbConnection == null) return;
             synchronized (dbConnection) {
                 try (PreparedStatement ps = dbConnection.prepareStatement(
@@ -81,7 +81,7 @@ public class DatabaseManager {
     }
 
     public void getPlayerLootStats(UUID uuid, java.util.function.Consumer<Map<String, Integer>> callback) {
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        FoliaScheduler.runAsync(plugin, () -> {
             Map<String, Integer> stats = new java.util.HashMap<>();
             if (dbConnection != null) {
                 synchronized (dbConnection) {
@@ -98,12 +98,12 @@ public class DatabaseManager {
                     }
                 }
             }
-            Bukkit.getScheduler().runTask(plugin, () -> callback.accept(stats));
+            FoliaScheduler.runSync(plugin, () -> callback.accept(stats));
         });
     }
 
     public void getTopLooters(String category, int limit, java.util.function.Consumer<List<LooterStat>> callback) {
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        FoliaScheduler.runAsync(plugin, () -> {
             List<LooterStat> top = new java.util.ArrayList<>();
             if (dbConnection != null) {
                 synchronized (dbConnection) {
@@ -127,13 +127,13 @@ public class DatabaseManager {
                     }
                 }
             }
-            Bukkit.getScheduler().runTask(plugin, () -> callback.accept(top));
+            FoliaScheduler.runSync(plugin, () -> callback.accept(top));
         });
     }
 
     public void loadPlayerData(Player player, Set<UUID> hiddenVisuals, Set<UUID> disabledMagnets) {
         UUID uuid = player.getUniqueId();
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        FoliaScheduler.runAsync(plugin, () -> {
             if (dbConnection == null) return;
             synchronized (dbConnection) {
                 try (PreparedStatement ps = dbConnection.prepareStatement(
@@ -143,7 +143,7 @@ public class DatabaseManager {
                         if (rs.next()) {
                             boolean hidden = rs.getInt("hidden_visuals") == 1;
                             boolean magDisabled = rs.getInt("magnet_disabled") == 1;
-                            Bukkit.getScheduler().runTask(plugin, () -> {
+                            FoliaScheduler.runSync(plugin, () -> {
                                 if (hidden) hiddenVisuals.add(uuid);
                                 if (magDisabled) disabledMagnets.add(uuid);
                             });
@@ -157,7 +157,7 @@ public class DatabaseManager {
     }
 
     public void savePlayerData(UUID uuid, boolean hidden, boolean magDisabled) {
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        FoliaScheduler.runAsync(plugin, () -> {
             if (dbConnection == null) return;
             synchronized (dbConnection) {
                 try (PreparedStatement ps = dbConnection.prepareStatement(

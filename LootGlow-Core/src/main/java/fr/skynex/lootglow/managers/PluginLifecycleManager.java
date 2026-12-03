@@ -61,6 +61,7 @@ public class PluginLifecycleManager {
                             }
                         });
             });
+            return;
         } catch (Throwable ignored) {}
 
         // 2. Standard Bukkit plugin.yml command binding or dynamic fallback

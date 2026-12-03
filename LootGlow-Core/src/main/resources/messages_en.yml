@@ -1,5 +1,5 @@
 # +-------------------------------------------------------------------+
-# |                        LootGlow Messages                          |
+# |                    LootGlow Messages (English)                    |
 # +-------------------------------------------------------------------+
 # Format: MiniMessage (https://docs.advntr.dev/minimessage/format.html)
 
@@ -19,6 +19,14 @@ help-toggle: "<yellow>/lg toggle <gray>- <white>Toggle item visuals for yourself
 help-magnet: "<yellow>/lg magnet <gray>- <white>Toggle item magnet for yourself"
 help-stats: "<yellow>/lg stats <gray>- <white>View your loot statistics"
 help-top: "<yellow>/lg top [category] <gray>- <white>View the top looters leaderboard"
+help-debug: "<yellow>/lg debug <gray>- <white>Toggle runtime debug logging"
+help-test: "<yellow>/lg test [category] <gray>- <white>Spawn a test glowing drop"
+
+player-only: "<prefix><red>This command can only be used by a player!</red>"
+debug-on: "<prefix><green>Debug mode enabled at runtime.</green>"
+debug-off: "<prefix><red>Debug mode disabled at runtime.</red>"
+test-spawned: "<prefix><green>Spawned a test <white><category></white> drop in front of you.</green>"
+test-invalid-category: "<prefix><red>Unknown category: <white><category></white>.</red>"
 
 toggle-on: "<prefix><green>Item visuals have been enabled for you.</green>"
 toggle-off: "<prefix><red>Item visuals have been disabled for you.</red>"
@@ -56,4 +64,3 @@ legendary-found: "<prefix><gradient:#FFD700:#FFAA00><bold>LEGENDARY!</bold></gra
 # Pickup Protection
 cannot-pickup: "<prefix><red>This item belongs to <white><owner></white>! Try again in <white><time>s</white>.</red>"
 inventory-full: "<prefix><red>Your inventory is full!</red>"
-
